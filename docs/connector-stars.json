@@ -1,0 +1,34 @@
+{
+  "knowledge": {
+    "langgenius/dify": 163432,
+    "open-webui/open-webui": 161615,
+    "infiniflow/ragflow": 95742,
+    "Mintplex-Labs/anything-llm": 69461,
+    "zylon-ai/private-gpt": 57690,
+    "FlowiseAI/Flowise": 55627,
+    "lfnovo/open-notebook": 43049,
+    "HKUDS/LightRAG": 41248,
+    "Tencent/WeKnora": 39749,
+    "QuivrHQ/quivr": 39712,
+    "khoj-ai/khoj": 38507,
+    "Onyx-dot-app/onyx": 33871,
+    "labring/FastGPT": 30215,
+    "1Panel-dev/MaxKB": 23684
+  },
+  "memory": {
+    "thedotmack/claude-mem": 123632,
+    "vectorize-io/hindsight": 75476,
+    "mem0ai/mem0": 70767,
+    "MemPalace/MemPalace": 61054,
+    "volcengine/OpenViking": 43907,
+    "topoteretes/cognee": 34108,
+    "getzep/graphiti": 33716,
+    "supermemoryai/supermemory": 32271,
+    "letta-ai/letta": 25789,
+    "MemoriLabs/Memori": 18771,
+    "NevaMind-AI/memU": 14682,
+    "EverMind-AI/EverMemOS": 14121,
+    "MemTensor/MemOS": 12679,
+    "MemMachine/MemMachine": 3099
+  }
+}

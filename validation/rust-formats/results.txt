@@ -1,0 +1,52 @@
+Artifacts: OUTPUT
+   Compiling format-check v0.1.0 (PROJECT)
+    Finished `test` profile [unoptimized] target(s) in 2.36s
+     Running tests/chinese.rs (TARGET/debug/deps/chinese-422f40266bb902bf)
+
+running 7 tests
+test binary_files_never_transcoded ... ok
+test reject_invalid_inputs ... ok
+test utf16_bom ... ok
+test utf8_csv_and_bom ... ok
+test valid_utf8_can_still_be_wrong ... ok
+test explicit_legacy_encodings ... ok
+test check_font_for_actual_fields ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+Warning: Invalid resolution 0 dpi. Using 70 instead.
+Warning: Invalid resolution 0 dpi. Using 70 instead.
+Warning: Invalid resolution 0 dpi. Using 70 instead.
+clean 模拟样本财务报销明细发票编号20260042价税合计11300.00元开票日期2026年06月01日 [True, True, True] True
+tilted 模拟样本财务报销明组发票编号20260042价税合计11300.00元开票日期2026年06月01日 [True, True, True] False
+blur  [False, False, False] False
+    Finished `dev` profile [unoptimized] target(s) in 0.15s
+     Running `TARGET/debug/format-check clean.png`
+PASS OFD Chinese fields (text layer only)
+convert OUTPUT/sample.html -> OUTPUT/sample.doc using filter : MS Word 97
+convert OUTPUT/sample.html -> OUTPUT/sample.xls using filter : MS Excel 97
+    Finished `dev` profile [unoptimized] target(s) in 0.19s
+     Running `TARGET/debug/legacy sample.doc`
+发票编号
+价税合计
+FP20260042
+11300.00
+
+
+convert OUTPUT/table.pptx -> OUTPUT/table.pdf using filter : impress_pdf_Export
+convert OUTPUT/bullet.pptx -> OUTPUT/bullet.pdf using filter : impress_pdf_Export
+convert OUTPUT/native.xls -> OUTPUT/native.xlsx using filter : Calc Office Open XML
+convert OUTPUT/compat.xls -> OUTPUT/compat.xlsx using filter : Calc Office Open XML
+PASS bullet 2 slides and PDF fields
+PASS table 2 slides and PDF fields
+PASS sample.xls
+PASS compat.xls
+KNOWN ISSUE native.xls directory corruption: seen[0] == 2
+PASS compat XLS to XLSX
+KNOWN ISSUE native XLS to XLSX
+PASS scan.ofd PNG identical
+PASS image page
+发票编号 FP20260042价税合计 11300.00
+发票编号 FP20260043价税合计 890.75
+Exception in thread "main" java.lang.NumberFormatException: For input string: "SimSun"
+KNOWN ISSUE invoice.ofd font reference

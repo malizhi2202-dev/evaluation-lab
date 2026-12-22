@@ -1,0 +1,18 @@
+Exception in thread "main" java.lang.NumberFormatException: For input string: "SimSun"
+发票编号 FP20260042价税合计 11300.00
+font=3
+id=5
+font=3
+id=6
+发票编号 FP20260043价税合计 890.75
+font=3
+id=8
+font=3
+id=9
+发票编号 FP20260042价税合计 11300.00 2100x2970
+发票编号 FP20260043价税合计 890.75 2100x2970
+typst 0.15.0 (3ae52774)
+OFD: 9 unique IDs, 16 glyphs, max relative pixel error 1.31%
+PDF page 1: 22 rows, embedded fonts, text and bounds verified
+PDF page 2: 26 rows, embedded fonts, text and bounds verified
+PDF total: 123459.84

@@ -1,0 +1,15 @@
+export const documents = [
+  ["docs/spec.md", "功能与操作路径"],
+  ["docs/backend-design.md", "后端技术设计"],
+  ["docs/data-agents.md", "数据集与问答生成"],
+  ["docs/document-storage.md", "文档存储"],
+  ["docs/connector-design.md", "知识库与记忆库接入"],
+  ["docs/connector-catalog.md", "连接器目录"],
+  ["docs/operations.md", "批量执行与监控"],
+  ["frontend/README.md", "前端使用说明"],
+  ["docs/frontend-acceptance.md", "前端验收"],
+  ["docs/decisions/0001-storage.md", "存储选型"],
+  ["docs/decisions/0002-stack.md", "Rust 技术选型"],
+  ["docs/plan.md", "评测方案配置"],
+  ["docs/evaluation-hub.md", "场景与评测入口"],
+] as const;

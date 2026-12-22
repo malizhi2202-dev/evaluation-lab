@@ -1,0 +1,25 @@
+pid nginx.pid;
+error_log error.log;
+events {}
+http {
+ access_log access.log;
+ include /etc/nginx/mime.types;
+ gzip on;
+ gzip_types application/javascript text/css application/json image/svg+xml;
+ server {
+  listen 127.0.0.1:30004;
+  root "@ROOT@/frontend/dist";
+  index index.html;
+  location = /lab { return 302 /; }
+  location = /index.html { add_header Cache-Control "no-cache"; }
+  location /api/ {
+   proxy_set_header Host $http_host;
+   proxy_read_timeout 90s;
+   client_max_body_size 2m;
+   proxy_pass http://127.0.0.1:30104;
+  }
+  location = /prototype.html { root "@ROOT@"; }
+  location ~ ^/docs/architecture\.(html|pdf|svg)$ { root "@ROOT@"; }
+  location / { try_files $uri $uri/ =404; }
+ }
+}

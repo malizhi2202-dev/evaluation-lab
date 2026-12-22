@@ -1,0 +1,11 @@
+[package]
+name="legacy"
+version="0.1.0"
+edition="2021"
+[dependencies]
+easyexcel-writer="=0.1.0-alpha.1"
+docboss-doc="0.3"
+docboss-model="0.3"
+cfb="=0.14.0"
+[profile.dev]
+debug=0

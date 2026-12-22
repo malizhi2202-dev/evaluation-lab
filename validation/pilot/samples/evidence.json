@@ -1,0 +1,774 @@
+[
+  {
+    "record": {
+      "record_id": "inv-0042",
+      "invoice_no": "26000000000000000042",
+      "business_no": "FP20260042",
+      "category": "电子发票（普通发票）",
+      "buyer": "示例云帆商贸（测试005）有限公司",
+      "seller": "模拟星桥供应链（测试019）有限公司",
+      "buyer_code": "TEST-BUYER-0000005",
+      "seller_code": "TEST-SELLER-000019",
+      "item": "*电子设备*显示器",
+      "model": "MX-27",
+      "unit": "台",
+      "issued_on": "2026-06-01",
+      "currency": "CNY",
+      "net_fen": 1000000,
+      "tax_rate_bp": 1300,
+      "tax_fen": 130000,
+      "total_fen": 1130000
+    },
+    "questions": [
+      {
+        "answer": "2026-06-01",
+        "id": "R1/inv-0042/date",
+        "prompt": "26000000000000000042的开票日期是哪天？",
+        "record_id": "inv-0042",
+        "requires": [
+          "invoice_no",
+          "issued_on"
+        ]
+      },
+      {
+        "answer": "CNY",
+        "id": "R1/inv-0042/currency",
+        "prompt": "26000000000000000042使用什么币种？",
+        "record_id": "inv-0042",
+        "requires": [
+          "invoice_no",
+          "currency"
+        ]
+      },
+      {
+        "answer": "13%",
+        "id": "R1/inv-0042/rate",
+        "prompt": "26000000000000000042的税率是多少？",
+        "record_id": "inv-0042",
+        "requires": [
+          "invoice_no",
+          "tax_rate_bp"
+        ]
+      },
+      {
+        "answer": "10000.00",
+        "id": "R1/inv-0042/net",
+        "prompt": "26000000000000000042的不含税金额是多少元？",
+        "record_id": "inv-0042",
+        "requires": [
+          "invoice_no",
+          "net_fen"
+        ]
+      },
+      {
+        "answer": "11300.00",
+        "id": "R1/inv-0042/total",
+        "prompt": "26000000000000000042的价税合计是多少元？",
+        "record_id": "inv-0042",
+        "requires": [
+          "invoice_no",
+          "total_fen"
+        ]
+      },
+      {
+        "answer": "1300.00",
+        "id": "R1/inv-0042/tax",
+        "prompt": "26000000000000000042按净额和税率计算的税额是多少元（四舍五入到分）？",
+        "record_id": "inv-0042",
+        "requires": [
+          "invoice_no",
+          "net_fen",
+          "tax_rate_bp"
+        ]
+      },
+      {
+        "answer": "是",
+        "id": "R1/inv-0042/limit",
+        "prompt": "26000000000000000042的价税合计是否超过一万元？",
+        "record_id": "inv-0042",
+        "requires": [
+          "invoice_no",
+          "total_fen"
+        ]
+      },
+      {
+        "answer": "1300.00",
+        "id": "R1/inv-0042/difference",
+        "prompt": "26000000000000000042的含税金额与一万元相差多少元（取绝对值）？",
+        "record_id": "inv-0042",
+        "requires": [
+          "invoice_no",
+          "total_fen"
+        ]
+      }
+    ],
+    "fields": {
+      "pdf": {
+        "invoice_no": [
+          467.72,
+          18.63,
+          553.96,
+          26.63
+        ],
+        "issued_on": [
+          467.72,
+          44.15,
+          507.62,
+          52.15
+        ],
+        "currency": [
+          42.52,
+          307.62,
+          215.1,
+          316.62
+        ],
+        "net_fen": [
+          374.17,
+          165.96,
+          409.01,
+          174.46
+        ],
+        "tax_rate_bp": [
+          453.54,
+          165.96,
+          470.65,
+          174.46
+        ],
+        "tax_fen": [
+          521.57,
+          165.96,
+          551.83,
+          174.46
+        ],
+        "total_fen": [
+          445.04,
+          273.6,
+          486.78,
+          282.6
+        ],
+        "category": [
+          221.64,
+          17.43,
+          381.64,
+          33.43
+        ],
+        "buyer": [
+          70.87,
+          86.51,
+          213.67,
+          95.51
+        ],
+        "buyer_code": [
+          170.08,
+          112.18,
+          253.13,
+          120.18
+        ],
+        "seller": [
+          351.5,
+          86.51,
+          503.3,
+          95.51
+        ],
+        "seller_code": [
+          450.71,
+          112.18,
+          532.06,
+          120.18
+        ],
+        "item": [
+          22.68,
+          165.96,
+          90.32,
+          174.46
+        ],
+        "model": [
+          164.41,
+          165.96,
+          190.34,
+          174.46
+        ],
+        "unit": [
+          226.77,
+          165.96,
+          235.27,
+          174.46
+        ],
+        "quantity": [
+          272.13,
+          165.96,
+          276.71,
+          174.46
+        ],
+        "total_upper": [
+          172.91,
+          273.6,
+          244.91,
+          282.6
+        ],
+        "business_no": [
+          42.52,
+          327.61,
+          231.06,
+          335.61
+        ]
+      },
+      "jpg": {
+        "invoice_no": [
+          933,
+          35,
+          1110,
+          55
+        ],
+        "issued_on": [
+          933,
+          86,
+          1017,
+          106
+        ],
+        "currency": [
+          83,
+          613,
+          432,
+          635
+        ],
+        "net_fen": [
+          746,
+          330,
+          820,
+          351
+        ],
+        "tax_rate_bp": [
+          905,
+          330,
+          943,
+          351
+        ],
+        "tax_fen": [
+          1041,
+          330,
+          1106,
+          351
+        ],
+        "total_fen": [
+          888,
+          545,
+          976,
+          567
+        ],
+        "category": [
+          441,
+          33,
+          765,
+          69
+        ],
+        "buyer": [
+          140,
+          171,
+          429,
+          193
+        ],
+        "buyer_code": [
+          338,
+          222,
+          508,
+          242
+        ],
+        "seller": [
+          701,
+          171,
+          1009,
+          193
+        ],
+        "seller_code": [
+          899,
+          222,
+          1066,
+          242
+        ],
+        "item": [
+          43,
+          330,
+          183,
+          351
+        ],
+        "model": [
+          327,
+          330,
+          383,
+          351
+        ],
+        "unit": [
+          452,
+          330,
+          473,
+          351
+        ],
+        "quantity": [
+          542,
+          330,
+          555,
+          351
+        ],
+        "total_upper": [
+          344,
+          545,
+          492,
+          567
+        ],
+        "business_no": [
+          83,
+          653,
+          464,
+          673
+        ]
+      },
+      "docx": {
+        "invoice_no": 2,
+        "issued_on": 3,
+        "currency": 4,
+        "net_fen": 5,
+        "tax_rate_bp": 6,
+        "tax_fen": 7,
+        "total_fen": 8,
+        "category": 9,
+        "buyer": 10,
+        "buyer_code": 11,
+        "seller": 12,
+        "seller_code": 13,
+        "item": 14,
+        "model": 15,
+        "unit": 16,
+        "quantity": 17,
+        "total_upper": 18,
+        "business_no": 19
+      },
+      "xlsx": {
+        "invoice_no": "明细!B1",
+        "issued_on": "明细!B2",
+        "currency": "明细!B3",
+        "net_fen": "明细!B4",
+        "tax_rate_bp": "明细!B5",
+        "tax_fen": "明细!B6",
+        "total_fen": "明细!B7",
+        "category": "明细!B8",
+        "buyer": "明细!B9",
+        "buyer_code": "明细!B10",
+        "seller": "明细!B11",
+        "seller_code": "明细!B12",
+        "item": "明细!B13",
+        "model": "明细!B14",
+        "unit": "明细!B15",
+        "quantity": "明细!B16",
+        "total_upper": "明细!B17",
+        "business_no": "明细!B18"
+      },
+      "md": {
+        "invoice_no": 3,
+        "issued_on": 4,
+        "currency": 5,
+        "net_fen": 6,
+        "tax_rate_bp": 7,
+        "tax_fen": 8,
+        "total_fen": 9,
+        "category": 10,
+        "buyer": 11,
+        "buyer_code": 12,
+        "seller": 13,
+        "seller_code": 14,
+        "item": 15,
+        "model": 16,
+        "unit": 17,
+        "quantity": 18,
+        "total_upper": 19,
+        "business_no": 20
+      }
+    }
+  },
+  {
+    "record": {
+      "record_id": "inv-0043",
+      "invoice_no": "26000000000000000043",
+      "business_no": "FP20260043",
+      "category": "电子发票（增值税专用发票）",
+      "buyer": "示例云帆商贸（测试006）有限公司",
+      "seller": "模拟星桥供应链（测试020）有限公司",
+      "buyer_code": "TEST-BUYER-0000006",
+      "seller_code": "TEST-SELLER-000020",
+      "item": "*运输服务*货物运输",
+      "model": "整车",
+      "unit": "次",
+      "issued_on": "2026-06-02",
+      "currency": "CNY",
+      "net_fen": 355517,
+      "tax_rate_bp": 900,
+      "tax_fen": 31997,
+      "total_fen": 387514
+    },
+    "questions": [
+      {
+        "answer": "2026-06-02",
+        "id": "R1/inv-0043/date",
+        "prompt": "26000000000000000043的开票日期是哪天？",
+        "record_id": "inv-0043",
+        "requires": [
+          "invoice_no",
+          "issued_on"
+        ]
+      },
+      {
+        "answer": "CNY",
+        "id": "R1/inv-0043/currency",
+        "prompt": "26000000000000000043使用什么币种？",
+        "record_id": "inv-0043",
+        "requires": [
+          "invoice_no",
+          "currency"
+        ]
+      },
+      {
+        "answer": "9%",
+        "id": "R1/inv-0043/rate",
+        "prompt": "26000000000000000043的税率是多少？",
+        "record_id": "inv-0043",
+        "requires": [
+          "invoice_no",
+          "tax_rate_bp"
+        ]
+      },
+      {
+        "answer": "3555.17",
+        "id": "R1/inv-0043/net",
+        "prompt": "26000000000000000043的不含税金额是多少元？",
+        "record_id": "inv-0043",
+        "requires": [
+          "invoice_no",
+          "net_fen"
+        ]
+      },
+      {
+        "answer": "3875.14",
+        "id": "R1/inv-0043/total",
+        "prompt": "26000000000000000043的价税合计是多少元？",
+        "record_id": "inv-0043",
+        "requires": [
+          "invoice_no",
+          "total_fen"
+        ]
+      },
+      {
+        "answer": "319.97",
+        "id": "R1/inv-0043/tax",
+        "prompt": "26000000000000000043按净额和税率计算的税额是多少元（四舍五入到分）？",
+        "record_id": "inv-0043",
+        "requires": [
+          "invoice_no",
+          "net_fen",
+          "tax_rate_bp"
+        ]
+      },
+      {
+        "answer": "否",
+        "id": "R1/inv-0043/limit",
+        "prompt": "26000000000000000043的价税合计是否超过一万元？",
+        "record_id": "inv-0043",
+        "requires": [
+          "invoice_no",
+          "total_fen"
+        ]
+      },
+      {
+        "answer": "6124.86",
+        "id": "R1/inv-0043/difference",
+        "prompt": "26000000000000000043的含税金额与一万元相差多少元（取绝对值）？",
+        "record_id": "inv-0043",
+        "requires": [
+          "invoice_no",
+          "total_fen"
+        ]
+      }
+    ],
+    "fields": {
+      "pdf": {
+        "invoice_no": [
+          467.72,
+          18.63,
+          553.96,
+          26.63
+        ],
+        "issued_on": [
+          467.72,
+          44.15,
+          507.62,
+          52.15
+        ],
+        "currency": [
+          42.52,
+          307.62,
+          215.1,
+          316.62
+        ],
+        "net_fen": [
+          374.17,
+          165.96,
+          404.43,
+          174.46
+        ],
+        "tax_rate_bp": [
+          453.54,
+          165.96,
+          466.07,
+          174.46
+        ],
+        "tax_fen": [
+          521.57,
+          165.96,
+          547.25,
+          174.46
+        ],
+        "total_fen": [
+          445.04,
+          273.6,
+          481.93,
+          282.6
+        ],
+        "category": [
+          197.64,
+          17.43,
+          405.64,
+          33.43
+        ],
+        "buyer": [
+          70.87,
+          86.51,
+          213.67,
+          95.51
+        ],
+        "buyer_code": [
+          170.08,
+          112.18,
+          253.13,
+          120.18
+        ],
+        "seller": [
+          351.5,
+          86.51,
+          503.3,
+          95.51
+        ],
+        "seller_code": [
+          450.71,
+          112.18,
+          532.06,
+          120.18
+        ],
+        "item": [
+          22.68,
+          165.96,
+          98.82,
+          174.46
+        ],
+        "model": [
+          164.41,
+          165.96,
+          181.41,
+          174.46
+        ],
+        "unit": [
+          226.77,
+          165.96,
+          235.27,
+          174.46
+        ],
+        "quantity": [
+          272.13,
+          165.96,
+          276.71,
+          174.46
+        ],
+        "total_upper": [
+          172.91,
+          273.6,
+          280.91,
+          282.6
+        ],
+        "business_no": [
+          42.52,
+          327.61,
+          231.06,
+          335.61
+        ]
+      },
+      "jpg": {
+        "invoice_no": [
+          933,
+          35,
+          1110,
+          55
+        ],
+        "issued_on": [
+          933,
+          86,
+          1017,
+          106
+        ],
+        "currency": [
+          83,
+          613,
+          432,
+          635
+        ],
+        "net_fen": [
+          746,
+          330,
+          811,
+          351
+        ],
+        "tax_rate_bp": [
+          905,
+          330,
+          934,
+          351
+        ],
+        "tax_fen": [
+          1041,
+          330,
+          1097,
+          351
+        ],
+        "total_fen": [
+          888,
+          545,
+          966,
+          567
+        ],
+        "category": [
+          393,
+          33,
+          813,
+          69
+        ],
+        "buyer": [
+          140,
+          171,
+          429,
+          193
+        ],
+        "buyer_code": [
+          338,
+          222,
+          508,
+          242
+        ],
+        "seller": [
+          701,
+          171,
+          1009,
+          193
+        ],
+        "seller_code": [
+          899,
+          222,
+          1066,
+          242
+        ],
+        "item": [
+          43,
+          330,
+          200,
+          351
+        ],
+        "model": [
+          327,
+          330,
+          365,
+          351
+        ],
+        "unit": [
+          452,
+          330,
+          473,
+          351
+        ],
+        "quantity": [
+          542,
+          330,
+          555,
+          351
+        ],
+        "total_upper": [
+          344,
+          545,
+          564,
+          567
+        ],
+        "business_no": [
+          83,
+          653,
+          464,
+          673
+        ]
+      },
+      "docx": {
+        "invoice_no": 2,
+        "issued_on": 3,
+        "currency": 4,
+        "net_fen": 5,
+        "tax_rate_bp": 6,
+        "tax_fen": 7,
+        "total_fen": 8,
+        "category": 9,
+        "buyer": 10,
+        "buyer_code": 11,
+        "seller": 12,
+        "seller_code": 13,
+        "item": 14,
+        "model": 15,
+        "unit": 16,
+        "quantity": 17,
+        "total_upper": 18,
+        "business_no": 19
+      },
+      "xlsx": {
+        "invoice_no": "明细!B1",
+        "issued_on": "明细!B2",
+        "currency": "明细!B3",
+        "net_fen": "明细!B4",
+        "tax_rate_bp": "明细!B5",
+        "tax_fen": "明细!B6",
+        "total_fen": "明细!B7",
+        "category": "明细!B8",
+        "buyer": "明细!B9",
+        "buyer_code": "明细!B10",
+        "seller": "明细!B11",
+        "seller_code": "明细!B12",
+        "item": "明细!B13",
+        "model": "明细!B14",
+        "unit": "明细!B15",
+        "quantity": "明细!B16",
+        "total_upper": "明细!B17",
+        "business_no": "明细!B18"
+      },
+      "md": {
+        "invoice_no": 3,
+        "issued_on": 4,
+        "currency": 5,
+        "net_fen": 6,
+        "tax_rate_bp": 7,
+        "tax_fen": 8,
+        "total_fen": 9,
+        "category": 10,
+        "buyer": 11,
+        "buyer_code": 12,
+        "seller": 13,
+        "seller_code": 14,
+        "item": 15,
+        "model": 16,
+        "unit": 17,
+        "quantity": 18,
+        "total_upper": 19,
+        "business_no": 20
+      }
+    }
+  }
+]

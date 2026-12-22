@@ -1,0 +1,5 @@
+JPG suffix matched unique PDF candidate 1000
+verified records 1000 unique questions 8000 files 5000
+questions with field locations {'pdf': 8000, 'jpg': 8000, 'docx': 8000, 'xlsx': 8000, 'md': 8000}
+max JPG field pixel difference 0.1879
+Tax payment proof: 2 items and total verified separately

@@ -1,0 +1,16 @@
+[package]
+name = "format-check"
+version = "0.1.0"
+edition = "2021"
+publish = false
+[dependencies]
+encoding_rs = "=0.8.44"
+ttf-parser = "=0.25.1"
+pptx = {version="=0.1.0", default-features=false}
+easyofd-writer = "=0.2.0"
+easyofd-core = "=0.2.0"
+ofd-rs = "=0.2.0"
+easyofd-reader = "=0.2.0"
+ppt-rs = {version="=0.2.39",default-features=false,features=["pdf-native"]}
+[profile.dev]
+debug=0

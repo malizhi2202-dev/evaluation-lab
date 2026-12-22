@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>衡量 · 通用评测平台技术图册</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf2f7;color:#102941;font:15px Arial,"Noto Sans CJK SC","Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;z-index:2;background:#102941;color:white;padding:13px 3vw;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header b{letter-spacing:1px;margin-right:auto}select,button,a{font:inherit;cursor:pointer;padding:7px 12px;border-radius:5px;background:white;border:1px solid #bfcfdf;color:#163656;text-decoration:none}
+main{max-width:1460px;margin:auto;padding:22px}section{display:none;background:white;box-shadow:0 4px 22px #14315012;overflow:auto}section.active{display:block}
+svg{display:block;width:100%;min-width:1000px}footer{display:flex;gap:16px;align-items:center;justify-content:center;padding:0 16px 20px}button:disabled{opacity:.45;cursor:default}
+@page{size:1400px 990px;margin:0}
+@media print{body,main{background:white;margin:0;padding:0;max-width:none}header,footer{display:none}section{display:block;box-shadow:none;break-after:page;overflow:visible}section:last-child{break-after:auto}svg{width:1400px;height:990px}}
+</style></head><body>
+<header><b>衡量　/　技术图册</b><select aria-label="图册章节"></select><button onclick="save()">导出本页 SVG</button><a href="architecture.pdf">完整 PDF</a></header>
+<main></main><footer><button onclick="step(-1)">← 上一页</button><span></span><button onclick="step(1)">下一页 →</button></footer>
+<script>
+// 每章依次定义主流程、分支、参与方及消息。虚线为返回或异步通知。
+const chapters=[
+  [
+    "标准业务记录生成与冻结",
+    "数据集中心 · 先选择业务大类，再从所属小类中选择模板。当前由 Rust 规则生成。",
+    [
+      "选择场景|大类与小类",
+      "填写参数|名称、数量、种子",
+      "生成记录|业务字段与主体",
+      "审核字段|浏览与检查",
+      "冻结版本|供渲染与出题复用"
+    ],
+    2,
+    "单版本 1 至 10,000 条记录，种子范围 0 至 99,999。参数不合法时修改后重新提交。",
+    [
+      "数据集中心",
+      "Axum",
+      "领域规则",
+      "PostgreSQL",
+      "审核页面"
+    ],
+    [
+      "01 POST /record-versions",
+      "12 校验场景与生成参数",
+      "21~返回结构化记录",
+      "13 保存版本和事实",
+      "10~返回版本编号",
+      "41 GET /record-versions/{id}/records",
+      "14~返回记录页",
+      "41 PATCH /record-versions/{id} 冻结",
+      "13 更新版本状态"
+    ],
+    "数据生成和问答生成使用不同规则，两者均不调用生成模型。"
+  ],
+  [
+    "生成题集",
+    "问答生成 Agent · 只读取冻结的标准业务数据。题集独立于文档格式。",
+    [
+      "选择版本|限定业务范围",
+      "选择角度|题型与题量",
+      "派生问答|题干与标准值",
+      "保存依据|来源与必需字段",
+      "查看题集|按页阅读题目"
+    ],
+    2,
+    "未冻结的版本需要先审核。不同文件格式共用同一题集，不按文件数量重复出题。",
+    [
+      "问答页面",
+      "Rust接口",
+      "PostgreSQL",
+      "出题规则",
+      "题集页面"
+    ],
+    [
+      "01 POST /record-versions/{id}/suites",
+      "12 检查版本并读取事实",
+      "21~返回标准字段",
+      "13 按角度生成问题",
+      "31~返回答案与字段依据",
+      "12 保存题集与问题",
+      "10~返回题集编号",
+      "41 GET /suites/{id}/questions",
+      "14~返回题目明细"
+    ],
+    "财务发票可从日期、币种、税率、金额及计算判断等八个角度出题。"
+  ],
+  [
+    "多格式渲染与核验",
+    "同源模式每种格式各生成一个快照。混合模式按记录序号轮转分配格式。",
+    [
+      "选择格式|按模板列出",
+      "提交渲染|同源或混合",
+      "渲染成品|计算摘要与位置",
+      "保存成员|正文和核验状态",
+      "检查原件|按需人工复核"
+    ],
+    2,
+    "通用导出支持七种格式。财务发票增加 PDF、JPG、PNG，图片需要人工复核。",
+    [
+      "数据集中心",
+      "Rust接口",
+      "PostgreSQL",
+      "渲染任务",
+      "对象存储"
+    ],
+    [
+      "01 GET /templates",
+      "10~返回模板格式",
+      "01 POST /record-versions/{id}/renders",
+      "12 登记渲染任务",
+      "32 领取任务与记录",
+      "34 保存成品文件",
+      "32 写入成员及进度",
+      "01 GET /snapshots/{id}/members",
+      "10~返回成员及字段依据"
+    ],
+    "本地对象目录与 S3 兼容存储二选一。图片复核不会自动识别文字。"
+  ],
+  [
+    "绑定题集与文档快照",
+    "同源格式对比 · 保留原题集，按快照分别统计可答范围。",
+    [
+      "选择题集|按记录版本",
+      "选择快照|已渲染的格式",
+      "校验字段|题目所需依据",
+      "创建绑定|记录可答题量",
+      "进入分发|选择目标库"
+    ],
+    2,
+    "版本不符或证据不完整时检查成员与字段位置。评测只使用双方共同可答的问题。",
+    [
+      "数据集中心",
+      "Rust接口",
+      "题集",
+      "快照成员",
+      "绑定记录"
+    ],
+    [
+      "01 POST /suites/{id}/bindings",
+      "12 查询题目字段",
+      "21~返回来源与字段",
+      "13 按记录核对成员",
+      "31~返回核验信息",
+      "14 写入绑定",
+      "10~返回绑定结果",
+      "01 GET /workspace",
+      "10~显示可答范围"
+    ],
+    "评测绑定使用题集和文件快照，Agent 绑定使用可访问的库，两者职责不同。"
+  ],
+  [
+    "库连接与数据分发",
+    "知识库与记忆库 · 内置索引、统一 HTTP 协议和自研 goweb 知识库。",
+    [
+      "配置目标|类型及授权",
+      "检测连接|检查服务响应",
+      "发布绑定|按目标创建任务",
+      "逐条交付|保存文档映射",
+      "检索验证|按发布范围查询"
+    ],
+    2,
+    "外部地址需服务端授权。外部解析和索引由目标服务负责，通用 HTTP 服务应在就绪后返回文档编号。",
+    [
+      "工作区",
+      "Rust接口",
+      "PostgreSQL",
+      "发布任务",
+      "目标适配器"
+    ],
+    [
+      "01 POST /connections",
+      "01 POST /connection-checks",
+      "14 检测目标",
+      "41~返回连接状态",
+      "01 POST /publications",
+      "12 登记任务",
+      "32 获取快照与成员",
+      "34 提交文件或建立本地映射",
+      "43~返回目标编号",
+      "32 保存交付结果"
+    ],
+    "自研连接上传到指定仓库，检查远端任务状态和知识库探针。其他产品需实现兼容协议。"
+  ],
+  [
+    "本机运行时与 Agent",
+    "运行时发现读取 Rust 服务所在主机。我的 Agent 负责创建和保存版本。",
+    [
+      "重新发现|命令和配置",
+      "选择运行时|可用模型与强度",
+      "填写指令|名称、描述和行为",
+      "绑定资源|库与 Skills",
+      "保存版本|供评测选择"
+    ],
+    2,
+    "命令存在不保证已经登录。当前自动评测通过 Codex CLI 执行，其他运行时只支持发现和配置。",
+    [
+      "运行时发现",
+      "Rust接口",
+      "本机环境",
+      "我的Agent",
+      "PostgreSQL"
+    ],
+    [
+      "01 GET /runtimes",
+      "12 检查命令、配置和进程",
+      "21~返回识别信息",
+      "10~展示运行时列表",
+      "03 带入选中的运行时",
+      "31 POST /agents",
+      "14 保存配置和版本",
+      "13~返回创建结果"
+    ],
+    "Skills 文本附加到指令。MCP 仅登记服务目录，不在评测中直接执行。"
+  ],
+  [
+    "知识库与记忆库独立评测",
+    "指定同一题集和两组发布，控制 Top K、样本、题型、重复与主指标。",
+    [
+      "选择对象|知识库或记忆库",
+      "核对范围|共同可答题",
+      "设置策略|各组独立参数",
+      "回放问题|检索与来源排序",
+      "记录结果|命中与耗时"
+    ],
+    2,
+    "本地支持切块和重排。记忆场景可在独立索引模拟跨会话、更新、冲突、遗忘和未知用户。",
+    [
+      "评测页面",
+      "Rust接口",
+      "PostgreSQL",
+      "评测任务",
+      "检索适配器"
+    ],
+    [
+      "01 POST /plans",
+      "12 核对发布与绑定",
+      "10~返回计划及估算",
+      "01 POST /runs",
+      "12 加入任务队列",
+      "32 读取计划与题目",
+      "34 按用户范围检索",
+      "43~返回来源与排名",
+      "32 保存两组逐题结果"
+    ],
+    "知识库和记忆库分开评测。本地回放只改变实验索引，无法证明远端删除或记忆更新效果。"
+  ],
+  [
+    "Agent 对照与判分",
+    "使用已有 Agent 版本对照资料开关，或在相同资料上比较两个 Agent。",
+    [
+      "选定版本|确认库权限",
+      "准备问题|按配置选择检索",
+      "查询资料|联合检索与融合",
+      "生成回答|可选第二轮核对",
+      "判分|匹配、引用与裁判"
+    ],
+    2,
+    "工具选择仅允许检索或跳过检索。裁判需绑定资料，独立接收题目、参考答案、模型回答与证据。",
+    [
+      "评测任务",
+      "资料库",
+      "Codex运行时",
+      "评分逻辑",
+      "PostgreSQL"
+    ],
+    [
+      "04 读取题目与配置",
+      "02 可选工具选择",
+      "20~search 或 skip",
+      "01 需要时检索资料",
+      "10~返回证据",
+      "02 提问并按配置核对",
+      "20~返回回答与用量",
+      "03 计算指标和可选裁判结果",
+      "34 写入轨迹和评分"
+    ],
+    "联合检索最多八个库，资料来自同一快照。无证据时不计算忠实度。真实模型可能产生费用。"
+  ],
+  [
+    "方案复用与批量调度",
+    "单次预约或批量提交。一个进程内执行器依次领取已到期任务。",
+    [
+      "核对方案|预算与参数",
+      "保存方案|复用哈希",
+      "选择批次|二至八个方案",
+      "事务入队|校验整批预算",
+      "按序执行|任务内有限并发"
+    ],
+    2,
+    "预算超限整批拒绝。任务内并发上限为检索 8、Agent 3。单价只用于预估。",
+    [
+      "实验方案",
+      "Rust接口",
+      "PostgreSQL",
+      "自动评测",
+      "后台执行器"
+    ],
+    [
+      "01 POST /plans",
+      "10~返回方案哈希",
+      "01 PUT /plans/{hash}/bookmark",
+      "31 POST /run-batches",
+      "12 校验并插入任务",
+      "21~提交事务",
+      "13~返回任务编号",
+      "42 领取到期任务",
+      "42 记录进度和完成状态"
+    ],
+    "任务中心支持查看事件、取消和重试。进程中断后遗留运行任务标为失败，需检查后重试。"
+  ],
+  [
+    "报告生成与链路分析",
+    "以来源序号、问题位置和重复序号配对。原始明细保留在 PostgreSQL。",
+    [
+      "读取两组试验|按样本配对",
+      "汇总指标|均值与分位数",
+      "统计区间|按来源重采样",
+      "保存报告|摘要与列式文件",
+      "查看差异|来源与执行轨迹"
+    ],
+    2,
+    "主指标至少有十条配对来源时计算 95% 区间。没有可用数值的指标保持缺失。",
+    [
+      "评测任务",
+      "PostgreSQL",
+      "报告模块",
+      "对象存储",
+      "分析页面"
+    ],
+    [
+      "02 请求分析",
+      "21 读取逐题指标",
+      "12~返回有序记录",
+      "23 写入 Parquet",
+      "20~返回汇总与置信区间",
+      "01 保存结果摘要",
+      "41 通过 API 分页查询样本",
+      "14~返回两组结果与命中"
+    ],
+    "DataFusion 统计尝试、成功与配对数量。按指标查看质量变化、Token、问答轮次和 P50、P95。"
+  ],
+  [
+    "实例监控与回归复核",
+    "监控展示目标探测与关联实验结果。告警阈值由当前浏览器保存。",
+    [
+      "选择评测范围|类型与数据集",
+      "读取实验|质量及 P95",
+      "判断回归|质量下降或变慢",
+      "筛选退化题|查询样本差异",
+      "核对链路|定位证据与回答"
+    ],
+    2,
+    "实验表现无法代表全部生产流量。页面告警阈值与计划验收条件分别生效。",
+    [
+      "浏览器",
+      "本地偏好",
+      "Rust接口",
+      "PostgreSQL",
+      "链路追踪"
+    ],
+    [
+      "01 读取本机阈值",
+      "10~返回阈值",
+      "02 GET /workspace",
+      "23 查询任务与连接探测",
+      "32~返回结果",
+      "20~展示实验摘要",
+      "04 选择待复核实验",
+      "42 GET /runs/{id}/diff",
+      "24~返回逐题差异"
+    ],
+    "页面通过查询工作区刷新，无常驻生产流量采集、周期调度或外部告警推送。"
+  ]
+]
+const ink='#112e47',blue='#2056bb',teal='#007768',purple='#6743ac',red='#a34a1d',muted='#465e77',line='#ccdae6'
+const colors=[blue,teal,purple,blue,teal]
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const rect=(x,y,w,h,f='white',stroke='none',r=10)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+f+'" stroke="'+stroke+'"/>'
+const txt=(x,y,t,size=18,c=ink,b=400,a='middle')=>'<text x="'+x+'" y="'+y+'" fill="'+c+'" font-size="'+size+'" font-weight="'+b+'" text-anchor="'+a+'">'+esc(t)+'</text>'
+const path=(d,c=muted,arrow=true,dash=false)=>'<path d="'+d+'" stroke="'+c+'" stroke-width="2" fill="none" '+(dash?'stroke-dasharray="6 5" ':'')+(arrow?'marker-end="url(#a'+c.slice(1)+')"':'')+'/>'
+const no=n=>String(n).padStart(2,'0')
+function head(i,title,desc){
+ return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 990" role="img" aria-label="'+title+'" font-family="Arial, Noto Sans CJK SC, Microsoft YaHei, sans-serif"><title>'+title+'</title><defs>'+[muted,teal,blue,purple,red].map(c=>'<marker id="a'+c.slice(1)+'" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 8 4 0 8Z" fill="'+c+'"/></marker>').join('')+'</defs>'+rect(0,0,1400,990,'white','none',0)+
+ txt(46,43,'EVALUATION LAB     /     通用评测平台     ·     当前实现',16,blue,700,'start')+txt(1350,43,'第 '+no(i+1)+' 页     /     共 '+(chapters.length+1)+' 页',17,muted,700,'end')+txt(46,95,(i?no(i)+'   ':'')+title,36,ink,700,'start')+txt(46,133,desc,19,muted,400,'start')
+}
+function end(note){
+ return rect(46,913,1308,53,'#eaf2fc')+txt(66,946,note,17,ink,500,'start')+'</svg>'
+}
+function stage(i,[title,desc,flows,branch,issue,actors,msgs,note]){
+ let s=head(i,title,desc)+txt(46,182,'流程图',21,ink,700,'start')
+ flows.forEach((f,j)=>{
+  const x=46+j*268,[a,b]=f.split('|')
+  s+=rect(x,204,236,90,j===4?'#e2f5ef':'#f0f5fc',j===4?'#9ccfc2':'#c9d9ed')+txt(x+118,240,a,20,j===4?teal:blue,700)+txt(x+118,272,b,16)
+  if(j<4)s+=path('M'+(x+236)+' 249h30',blue)
+ })
+ s+=path('M'+(164+268*branch)+' 294v25',red,true,true)+rect(46,320,1308,47,'#fff4e9')+txt(65,350,'分支处理',17,red,700,'start')+txt(164,350,issue,17,red,400,'start')
+ s+=txt(46,413,'时序图',21,ink,700,'start')+txt(1354,412,'实线表示请求或操作　 ·　 虚线表示返回或通知',16,muted,400,'end')
+ const cx=j=>165+267*j
+ actors.forEach((a,j)=>{
+  s+=rect(cx(j)-119,434,238,48,colors[j])+txt(cx(j),465,a,18,'white',700)+path('M'+cx(j)+' 482V889',line,false,true)
+ })
+ msgs.forEach((m,k)=>{
+  const x=cx(+m[0]),x2=cx(+m[1]),y=520+k*360/(msgs.length-1),back=m[2]==='~',label=m.slice(back?3:2)
+  const color=back?teal:blue,mid=Math.min(1150,Math.max(250,(x+x2)/2))
+  s+=txt(54,y+3,no(k+1),15,muted,600,'start')+path('M'+x+' '+y+'H'+(x2+(x<x2?-3:3)),color,true,back)+rect(mid-211,y-25,422,21,'white')+txt(mid,y-8,label,16,back?teal:ink,500)
+ })
+ return s+end(note)
+}
+function overview(){
+ let s=head(0,'技术架构总图','单个 Rust 进程提供 API 和后台任务。标准记录冻结后派生题集与文档，两组评测使用共同可答的问题。')
+ function box(x,y,w,h,a,b,c=blue){
+  s+=rect(x,y,w,h,c===blue?'#eef4fe':c===teal?'#e7f7f2':c===purple?'#f2edfc':'#fff3e6',c)
+  s+=txt(x+w/2,y+h/2-4,a,20,c,700)+txt(x+w/2,y+h/2+23,b,16,ink)
+ }
+ const label=(x,y,t)=>{s+=txt(x,y,t,17,muted,700,'start')}
+ s+=rect(46,164,1308,76,ink)+txt(75,210,'评测工作台',23,'white',700,'start')+txt(808,210,'数据集与问答　 /　 运行时与组件　 /　 实验计划　 /　 收益分析　 /　 监控与回归',20,'white')
+ s+=path('M700 240v29')+rect(46,270,1308,72,'#2156ac')+txt(75,314,'Rust  ·  Axum',22,'white',700,'start')+txt(793,314,'本机请求检查　 ·　 版本与预算　 ·　 Tokio 任务执行　 ·　 连接适配　 ·　 计划编译　 ·　 轮询进度',19,'white')
+ s+=path('M636 342v54',blue)+path('M1257 342v54',blue)
+ label(46,383,'01　数据生成与核验  /  Rust 进程内任务')
+ label(880,383,'02　组件与 Agent 评测  /  Rust 进程内执行')
+ s+=rect(46,399,797,372,'#f8fafc',line)+rect(878,399,476,372,'#f8fafc',line)
+ box(64,437,202,80,'数据集生成规则','场景规则与校验')
+ box(64,599,202,82,'标准记录 R1','结构化事实 · 版本冻结')
+ box(318,425,228,81,'问答生成规则','Q1 · 题干与字段依据',purple)
+ box(318,545,228,81,'文件渲染','各格式快照与字段位置',teal)
+ box(318,665,228,81,'成员核验','字段位置、内容与状态',teal)
+ box(610,425,211,81,'证据核验','按字段绑定可答范围',purple)
+ box(610,606,211,86,'统一读写中间层','发布、同步、探针与检索',teal)
+ box(903,425,191,81,'实验计划','题单、组别与预算')
+ box(1135,425,196,81,'运行时与 Agent','模型、指令与资料')
+ box(903,606,191,86,'被测组件','知识库 / 记忆库',teal)
+ box(1135,606,196,86,'回放与评分','响应、证据、用量',purple)
+ s+=path('M165 517V597',blue)+path('M266 640H292V465H316',blue)+path('M292 585H316',blue)+path('M292 640V705H316',blue)
+ s+=path('M546 465H608',purple)+path('M546 585H573V535H656V508',teal)+path('M546 705H559V522H624V508',teal)
+ s+=path('M546 585H586V626H608',teal)+path('M546 705H586V671H608',teal)
+ s+=path('M821 465H901',purple)+path('M821 649H901',teal)+path('M999 606V508',teal,true,true)+rect(972,541,55,24,'#f8fafc')+txt(1000,560,'就绪',15,teal,700)
+ s+=path('M1094 465H1133',blue)+path('M1233 506V604',blue)+path('M1094 649H1133',teal)
+ s+=path('M1065 506V573H1185V604',blue)+txt(1122,559,'组件单测',16,blue,700)
+ s+=txt(1116,739,'回放经中间层访问组件，评分端独立读取金标准',16,muted)
+ label(46,810,'03　存储与报告  /  本机单用户部署')
+ box(46,827,307,69,'PostgreSQL + SQLx','标准记录、题库、任务与摘要')
+ box(379,827,307,69,'本地目录或 S3','文档、文件摘要与报告',teal)
+ box(712,827,307,69,'Parquet + DataFusion','指标列与配对统计',purple)
+ box(1045,827,309,69,'React 工作区','轮询任务、显示回归提示',red)
+ return s+end('阅读顺序　01 至 04 准备数据 → 05 发布 → 06 配置 Agent → 07 至 09 执行评测 → 10 至 11 分析结果和回归')
+}
+const names=['技术架构总图',...chapters.map(c=>c[0])]
+const menu=document.querySelector('select')
+menu.innerHTML=names.map((t,i)=>'<option>'+no(i)+'　'+t+'</option>').join('')
+document.querySelector('main').innerHTML=[overview(),...chapters.map((c,i)=>stage(i+1,c))].map((s,i)=>'<section>'+s.replaceAll('id="a','id="m'+i+'a').replaceAll('url(#a','url(#m'+i+'a')+'</section>').join('')
+const pages=[...document.querySelectorAll('section')]
+let page=0
+function show(){
+ const n=Number(location.hash.slice(1))
+ page=Number.isInteger(n)&&pages[n]?n:0
+ menu.selectedIndex=page
+ pages.forEach((s,j)=>s.classList.toggle('active',page===j))
+ document.querySelector('footer span').textContent=(page+1)+' / '+pages.length
+ document.querySelector('footer button').disabled=!page
+ document.querySelector('footer button:last-child').disabled=page===pages.length-1
+ scrollTo(0,0)
+}
+function step(n){location.hash=Math.min(pages.length-1,Math.max(0,page+n))}
+function save(){
+ const link=document.createElement('a')
+ link.href=URL.createObjectURL(new Blob([pages[page].innerHTML],{type:'image/svg+xml'}))
+ link.download=no(page)+'-'+names[page]+'.svg';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)
+}
+menu.onchange=()=>location.hash=menu.selectedIndex
+onhashchange=show
+onkeydown=e=>{if(e.target!==menu&&['ArrowRight','ArrowLeft'].includes(e.key))step(e.key==='ArrowRight'?1:-1)}
+show()
+</script></body></html>

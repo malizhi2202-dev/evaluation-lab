@@ -1,0 +1,18 @@
+[package]
+name = "invoice-pilot"
+version = "0.1.0"
+edition = "2024"
+publish = false
+[dependencies]
+lab-invoice={path="../../crates/invoice"}
+serde = {version="1",features=["derive"]}
+docx-rs = {version="0.4", default-features=false}
+rust_xlsxwriter = "0.97"
+rayon = "1.12"
+serde_json = "1"
+image = {version="0.25",default-features=false,features=["png","jpeg"]}
+[profile.dev]
+debug=0
+incremental=false
+[profile.dev.package.image]
+opt-level=2

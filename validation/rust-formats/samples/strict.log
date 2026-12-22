@@ -1,0 +1,10 @@
+发票编号 FP20260042价税合计 11300.00
+Exception in thread "main" java.lang.NumberFormatException: For input string: "SimSun"
+	at java.base/java.lang.NumberFormatException.forInputString(NumberFormatException.java:67)
+	at java.base/java.lang.Long.parseLong(Long.java:711)
+	at java.base/java.lang.Long.parseLong(Long.java:836)
+	at org.ofdrw.core.basicType.ST_ID.<init>(ST_ID.java:31)
+	at org.ofdrw.core.basicType.ST_ID.getInstance(ST_ID.java:44)
+	at org.ofdrw.core.basicType.ST_RefID.getInstance(ST_RefID.java:36)
+	at org.ofdrw.core.text.text.CT_Text.getFont(CT_Text.java:99)
+	at CheckOfd.main(CheckOfd.java:20)
